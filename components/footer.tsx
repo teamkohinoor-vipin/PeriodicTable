@@ -12,9 +12,7 @@ export function Footer() {
         setIsLoading(true);
         
         const API_KEY = '8H0s6/uAISRLVV24Ao1dPQ==mawZbuZNDAh27p7q';
-        
-        // Better Counter ID - more unique
-        const COUNTER_ID = 'teamkohinoor-periodic-table-v1';
+        const COUNTER_ID = 'teamkohinoor-periodic-table';
         
         const response = await fetch(
           `https://api.api-ninjas.com/v1/counter?id=${COUNTER_ID}&hit=true`,
@@ -31,7 +29,6 @@ export function Footer() {
         setViewCount(data.value);
         
       } catch (err) {
-        console.error('Global counter failed');
         // Local fallback
         let localCount = localStorage.getItem('localCounter');
         if (!localCount) localCount = '1';
@@ -47,49 +44,65 @@ export function Footer() {
   }, []);
 
   return (
-    <footer className="border-t border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 py-6 text-center text-muted-foreground text-sm z-10 relative">
+    <footer className="border-t border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 py-4 text-center text-muted-foreground text-sm relative">
       <div className="container">
-        <div className="mb-2">
+        {/* Text Content - Upar */}
+        <div className="mb-1">
           <p>© {new Date().getFullYear()} All Rights Reserved by Team Kohinoor</p>
           <p>VIPIN, SAKSHAM | TEAM KOHINOOR</p>
         </div>
+      </div>
 
-        {/* Global View Counter */}
-        <div className="mt-4 flex justify-center">
-          <div className="view-counter">
-            <span className="eye-icon">👁️</span>
-            <span>
-              {isLoading ? (
-                "Loading views..."
-              ) : (
-                <>
-                  Global Views: <span className="view-count">{viewCount.toLocaleString()}</span>
-                </>
-              )}
-            </span>
-          </div>
-        </div>
+      {/* View Counter - Niche Left Side, Chhota */}
+      <div className="view-counter">
+        <span className="eye-icon">👁️</span>
+        <span>
+          {isLoading ? (
+            "..."
+          ) : (
+            <>
+              Views: <span className="view-count">{viewCount.toLocaleString()}</span>
+            </>
+          )}
+        </span>
       </div>
 
       <style jsx>{`
         .view-counter {
-          background: rgba(0, 0, 0, 0.85);
+          position: absolute;
+          bottom: 8px;
+          left: 15px;
+          background: rgba(0, 0, 0, 0.7);
           color: #ffd700;
-          padding: 10px 20px;
-          border-radius: 25px;
-          font-size: 0.9em;
+          padding: 4px 10px;
+          border-radius: 12px;
+          font-size: 0.7em;
           display: flex;
           align-items: center;
-          gap: 8px;
-          box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
-          border: 1px solid rgba(255, 215, 0, 0.4);
+          gap: 5px;
+          box-shadow: 0 0 5px rgba(255, 215, 0, 0.4);
+          border: 1px solid rgba(255, 215, 0, 0.3);
         }
-        
+
+        .view-counter .eye-icon {
+          font-size: 0.9em;
+        }
+
         .view-count {
           font-weight: bold;
           color: #ffa500;
+          font-size: 0.9em;
+        }
+
+        @media (max-width: 600px) {
+          .view-counter {
+            font-size: 0.65em;
+            padding: 3px 8px;
+            bottom: 6px;
+            left: 10px;
+          }
         }
       `}</style>
     </footer>
   );
-      }
+}
