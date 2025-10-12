@@ -5,35 +5,53 @@ import { useEffect, useState } from 'react';
 export function Footer() {
   const [viewCount, setViewCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [apiStatus, setApiStatus] = useState('');
 
   useEffect(() => {
     const updateGlobalCounter = async () => {
       try {
         setIsLoading(true);
+        setApiStatus('Calling API...');
         
         const API_KEY = '8H0s6/uAISRLVV24Ao1dPQ==mawZbuZNDAh27p7q';
-        const COUNTER_ID = 'teamkohinoor-periodic-table';
+        const COUNTER_ID = 'teamkohinoor-periodictable-v2';
         
+        setApiStatus('Fetching from API-Ninjas...');
         const response = await fetch(
           `https://api.api-ninjas.com/v1/counter?id=${COUNTER_ID}&hit=true`,
           {
+            method: 'GET',
             headers: {
               'X-Api-Key': API_KEY,
             },
           }
         );
 
-        if (!response.ok) throw new Error('API failed');
+        setApiStatus(`API Response: ${response.status}`);
+        
+        if (!response.ok) {
+          throw new Error(`API error: ${response.status}`);
+        }
 
         const data = await response.json();
-        setViewCount(data.value);
+        setApiStatus(`API Data: ${JSON.stringify(data)}`);
+        
+        if (data && typeof data.value === 'number') {
+          setViewCount(data.value);
+          setApiStatus('Global counter updated!');
+        } else {
+          throw new Error('Invalid API response format');
+        }
         
       } catch (err) {
-        // Local fallback
-        let localCount = localStorage.getItem('localCounter');
+        console.error('API Failed:', err);
+        setApiStatus(`Failed: ${err.message}`);
+        
+        // Enhanced local fallback
+        let localCount = localStorage.getItem('debugLocalCounter');
         if (!localCount) localCount = '1';
         const newCount = parseInt(localCount) + 1;
-        localStorage.setItem('localCounter', newCount.toString());
+        localStorage.setItem('debugLocalCounter', newCount.toString());
         setViewCount(newCount);
       } finally {
         setIsLoading(false);
@@ -50,6 +68,11 @@ export function Footer() {
         <div className="mb-1">
           <p>© {new Date().getFullYear()} All Rights Reserved by Team Kohinoor</p>
           <p>VIPIN, SAKSHAM | TEAM KOHINOOR</p>
+        </div>
+
+        {/* Debug Info - Temporary */}
+        <div className="text-xs text-gray-500 mt-2">
+          Status: {apiStatus}
         </div>
       </div>
 
