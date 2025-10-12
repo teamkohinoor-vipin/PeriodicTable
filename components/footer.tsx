@@ -7,52 +7,43 @@ export function Footer() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const updateViewCount = async () => {
+    const updateGlobalCounter = async () => {
       try {
         setIsLoading(true);
         
-        // Try multiple free APIs for reliability
-        const apis = [
-          'https://api.countapi.xyz/hit/teamkohinoor-periodictable/views',
-          'https://counter5.tech/teamkohinoor/periodictable'
-        ];
+        const API_KEY = '8H0s6/uAISRLVV24Ao1dPQ==mawZbuZNDAh27p7q';
         
-        let success = false;
+        // Better Counter ID - more unique
+        const COUNTER_ID = 'teamkohinoor-periodic-table-v1';
         
-        for (const api of apis) {
-          try {
-            const response = await fetch(api);
-            if (response.ok) {
-              const data = await response.json();
-              if (data && (data.value || data.count)) {
-                setViewCount(data.value || data.count);
-                success = true;
-                break;
-              }
-            }
-          } catch (e) {
-            continue; // Try next API
+        const response = await fetch(
+          `https://api.api-ninjas.com/v1/counter?id=${COUNTER_ID}&hit=true`,
+          {
+            headers: {
+              'X-Api-Key': API_KEY,
+            },
           }
-        }
+        );
+
+        if (!response.ok) throw new Error('API failed');
+
+        const data = await response.json();
+        setViewCount(data.value);
         
-        if (!success) {
-          throw new Error('All APIs failed');
-        }
-        
-      } catch (error) {
-        // Ultimate fallback - Firebase or similar (agar aapke paas hai)
-        console.log('Using enhanced local storage');
-        let count = localStorage.getItem('enhancedViewCount');
-        if (!count) count = '0';
-        const newCount = parseInt(count) + 1;
-        localStorage.setItem('enhancedViewCount', newCount.toString());
+      } catch (err) {
+        console.error('Global counter failed');
+        // Local fallback
+        let localCount = localStorage.getItem('localCounter');
+        if (!localCount) localCount = '1';
+        const newCount = parseInt(localCount) + 1;
+        localStorage.setItem('localCounter', newCount.toString());
         setViewCount(newCount);
       } finally {
         setIsLoading(false);
       }
     };
 
-    updateViewCount();
+    updateGlobalCounter();
   }, []);
 
   return (
@@ -62,58 +53,43 @@ export function Footer() {
           <p>© {new Date().getFullYear()} All Rights Reserved by Team Kohinoor</p>
           <p>VIPIN, SAKSHAM | TEAM KOHINOOR</p>
         </div>
-      </div>
 
-      <div className="view-counter">
-        <span className="eye-icon">👁️</span>
-        <span>
-          {isLoading ? (
-            "Counting..."
-          ) : (
-            <>
-              Views: <span className="view-count">{viewCount.toLocaleString()}</span>
-            </>
-          )}
-        </span>
+        {/* Global View Counter */}
+        <div className="mt-4 flex justify-center">
+          <div className="view-counter">
+            <span className="eye-icon">👁️</span>
+            <span>
+              {isLoading ? (
+                "Loading views..."
+              ) : (
+                <>
+                  Global Views: <span className="view-count">{viewCount.toLocaleString()}</span>
+                </>
+              )}
+            </span>
+          </div>
+        </div>
       </div>
 
       <style jsx>{`
         .view-counter {
-          position: absolute;
-          bottom: 10px;
-          left: 20px;
-          background: rgba(0, 0, 0, 0.7);
+          background: rgba(0, 0, 0, 0.85);
           color: #ffd700;
-          padding: 6px 12px;
-          border-radius: 15px;
-          font-size: 0.8em;
-          z-index: 50;
+          padding: 10px 20px;
+          border-radius: 25px;
+          font-size: 0.9em;
           display: flex;
           align-items: center;
-          gap: 6px;
-          box-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
-          backdrop-filter: blur(5px);
-          border: 1px solid rgba(255, 215, 0, 0.3);
+          gap: 8px;
+          box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+          border: 1px solid rgba(255, 215, 0, 0.4);
         }
-
-        .view-counter .eye-icon {
-          font-size: 1.1em;
-        }
-
+        
         .view-count {
           font-weight: bold;
           color: #ffa500;
         }
-
-        @media (max-width: 600px) {
-          .view-counter {
-            font-size: 0.7em;
-            padding: 5px 10px;
-            bottom: 8px;
-            left: 15px;
-          }
-        }
       `}</style>
     </footer>
   );
-}
+      }
