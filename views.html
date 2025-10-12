@@ -3,111 +3,274 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>View Counter Test</title>
+    <title>Periodic Table - Team Kohinoor</title>
     <style>
-        body {
+        * {
             margin: 0;
             padding: 0;
-            font-family: Arial, sans-serif;
-            background: #1a1a1a;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #0a0a0a;
             color: white;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            overflow: hidden;
         }
 
-        .content {
+        /* Canvas ko neeche rakhenge */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* UI elements ko upar rakhenge */
+        .ui-container {
+            position: relative;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .ui-container > * {
+            pointer-events: auto;
+        }
+
+        /* Header */
+        .header {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            width: 100%;
             text-align: center;
-            padding: 20px;
+            z-index: 101;
         }
 
-        /* View Counter Styles */
+        .header h1 {
+            font-size: 2.5rem;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        /* Legend Panel */
+        .legend-panel {
+            position: absolute;
+            top: 100px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #ffd700;
+            z-index: 102;
+            max-width: 300px;
+        }
+
+        /* Footer */
+        .footer {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            z-index: 103;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+        }
+
+        /* Telegram Button */
+        .telegram-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #0088cc, #006699);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 136, 204, 0.5);
+        }
+
+        .telegram-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 25px rgba(0, 136, 204, 0.8);
+        }
+
+        /* VIEW COUNTER - YEH IMPORTANT HAI */
         .view-counter {
             position: fixed;
-            bottom: 15px;
-            left: 15px;
-            background: rgba(0, 0, 0, 0.7);
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.9);
             color: #ffd700;
-            padding: 8px 15px;
-            border-radius: 20px;
-            font-size: 0.9em;
-            z-index: 20;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 1rem;
+            z-index: 1000; /* Bahut high z-index */
             display: flex;
             align-items: center;
-            gap: 8px;
-            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
-            backdrop-filter: blur(5px);
-            border: 1px solid rgba(255, 215, 0, 0.3);
+            gap: 10px;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.4);
             animation: viewCounterGlow 3s infinite alternate;
+            font-weight: 600;
         }
 
         @keyframes viewCounterGlow {
-            0% { box-shadow: 0 0 5px rgba(255, 215, 0, 0.5); }
-            100% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.8); }
+            0% { 
+                box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+                transform: scale(1);
+            }
+            100% { 
+                box-shadow: 0 0 25px rgba(255, 215, 0, 0.9);
+                transform: scale(1.03);
+            }
         }
 
         .view-counter .eye-icon {
-            font-size: 1.2em;
+            font-size: 1.4em;
             animation: blink 4s infinite;
         }
 
         @keyframes blink {
-            0%, 45%, 55%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
+            0%, 45%, 55%, 100% { 
+                opacity: 1; 
+                transform: scale(1);
+            }
+            50% { 
+                opacity: 0.4; 
+                transform: scale(0.85);
+            }
         }
 
         .view-count {
             font-weight: bold;
             color: #ffa500;
-            text-shadow: 0 0 5px rgba(255, 165, 0, 0.5);
+            text-shadow: 0 0 8px rgba(255, 165, 0, 0.7);
+            font-size: 1.1em;
         }
 
-        @media (max-width: 600px) {
+        /* Properties Panel */
+        .properties-panel {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #ffd700;
+            z-index: 102;
+            max-width: 300px;
+        }
+
+        .hazard-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 8px 0;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .legend-panel,
+            .properties-panel {
+                position: relative;
+                max-width: 100%;
+                margin: 10px;
+            }
+            
             .view-counter {
-                font-size: 0.8em;
-                padding: 6px 12px;
+                font-size: 0.9em;
+                padding: 10px 16px;
+                bottom: 15px;
+                left: 15px;
             }
         }
     </style>
 </head>
 <body>
-    <div class="content">
-        <h1>Website Content</h1>
-        <p>Refresh the page to see view count increase!</p>
+    <!-- Three.js Canvas (Yeh automatically add hoga) -->
+    
+    <div class="ui-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Periodic Table</h1>
+        </div>
+
+        <!-- Legend Panel -->
+        <div class="legend-panel">
+            <h3>Legend</h3>
+            <p>Actinides</p>
+            <h4>Element Properties</h4>
+            <div class="hazard-item">🔴 Radioactive</div>
+            <div class="hazard-item">☠️ Toxic</div>
+            <div class="hazard-item">🔥 Flammable</div>
+            <div class="hazard-item">💀 Corrosive</div>
+            <div class="hazard-item">💧 Reacts with Water</div>
+            <div class="hazard-item">🚫 Asphyxiant</div>
+            <div class="hazard-item">⚡ Pyrophoric</div>
+            <div class="hazard-item">🧪 Oxidizer</div>
+            <div class="hazard-item">⚠️ Special Hazards</div>
+        </div>
+
+        <!-- Properties Panel -->
+        <div class="properties-panel">
+            <h3>Element Info</h3>
+            <p>Select an element to view details</p>
+            <!-- Element details yahan aayenge -->
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <a href="https://t.me/KohinoorOfficial1" class="telegram-btn" target="_blank">
+                💬 Join My Telegram
+            </a>
+            <p>© 2025 All Rights Reserved by Team Kohinoor</p>
+            <p>VIPIN, SAKSHAM | TEAM KOHINOOR</p>
+        </div>
     </div>
 
-    <!-- View Counter -->
+    <!-- VIEW COUNTER - YEH IMPORTANT HAI -->
     <div class="view-counter">
         <span class="eye-icon">👁️</span>
-        <span>Views: <span class="view-count" id="viewCount">0</span></span>
+        <span>Total Views: <span class="view-count" id="viewCount">0</span></span>
     </div>
 
     <script>
-        // View Counter Functionality
+        // View Counter JavaScript Code
         function updateViewCounter() {
-            // Get current view count from localStorage
-            let viewCount = localStorage.getItem('pageViewCount');
+            // localStorage se current view count get karo
+            let viewCount = localStorage.getItem('periodicTableViewCount');
             
-            // If it doesn't exist, initialize with 0
+            // Agar pehli baar hai to 0 se start karo
             if (!viewCount) {
                 viewCount = 0;
             } else {
                 viewCount = parseInt(viewCount);
             }
             
-            // Increment the view count
+            // View count badhao
             viewCount++;
             
-            // Save back to localStorage
-            localStorage.setItem('pageViewCount', viewCount);
+            // localStorage mein save karo
+            localStorage.setItem('periodicTableViewCount', viewCount);
             
-            // Update the display
+            // Display update karo (comma format mein)
             document.getElementById('viewCount').textContent = viewCount.toLocaleString();
         }
 
-        // Initialize view counter when page loads
-        updateViewCounter();
+        // Page load hone par view counter start karo
+        window.addEventListener('load', updateViewCounter);
+
+        // Agar Three.js canvas hai to uski z-index kam karo
+        window.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.querySelector('canvas');
+            if (canvas) {
+                canvas.style.zIndex = '1';
+            }
+        });
     </script>
 </body>
 </html>
