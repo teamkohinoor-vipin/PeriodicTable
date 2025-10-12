@@ -4,34 +4,77 @@ import { useEffect, useState } from 'react';
 
 export function Footer() {
   const [viewCount, setViewCount] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Client-side pe hi chalega
-    if (typeof window !== 'undefined') {
-      let count = localStorage.getItem('pageViewCount');
-      if (!count) {
-        count = '0';
+    const updateViewCount = async () => {
+      try {
+        setIsLoading(true);
+        
+        // Try multiple free APIs for reliability
+        const apis = [
+          'https://api.countapi.xyz/hit/teamkohinoor-periodictable/views',
+          'https://counter5.tech/teamkohinoor/periodictable'
+        ];
+        
+        let success = false;
+        
+        for (const api of apis) {
+          try {
+            const response = await fetch(api);
+            if (response.ok) {
+              const data = await response.json();
+              if (data && (data.value || data.count)) {
+                setViewCount(data.value || data.count);
+                success = true;
+                break;
+              }
+            }
+          } catch (e) {
+            continue; // Try next API
+          }
+        }
+        
+        if (!success) {
+          throw new Error('All APIs failed');
+        }
+        
+      } catch (error) {
+        // Ultimate fallback - Firebase or similar (agar aapke paas hai)
+        console.log('Using enhanced local storage');
+        let count = localStorage.getItem('enhancedViewCount');
+        if (!count) count = '0';
+        const newCount = parseInt(count) + 1;
+        localStorage.setItem('enhancedViewCount', newCount.toString());
+        setViewCount(newCount);
+      } finally {
+        setIsLoading(false);
       }
-      const newCount = parseInt(count) + 1;
-      localStorage.setItem('pageViewCount', newCount.toString());
-      setViewCount(newCount);
-    }
+    };
+
+    updateViewCount();
   }, []);
 
   return (
     <footer className="border-t border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 py-6 text-center text-muted-foreground text-sm z-10 relative">
       <div className="container">
-        {/* Text Content - Upar */}
         <div className="mb-2">
           <p>© {new Date().getFullYear()} All Rights Reserved by Team Kohinoor</p>
           <p>VIPIN, SAKSHAM | TEAM KOHINOOR</p>
         </div>
       </div>
 
-      {/* View Counter - Niche Left Side */}
       <div className="view-counter">
         <span className="eye-icon">👁️</span>
-        <span>Views: <span className="view-count">{viewCount.toLocaleString()}</span></span>
+        <span>
+          {isLoading ? (
+            "Counting..."
+          ) : (
+            <>
+              Views: <span className="view-count">{viewCount.toLocaleString()}</span>
+            </>
+          )}
+        </span>
       </div>
 
       <style jsx>{`
