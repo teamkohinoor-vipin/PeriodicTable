@@ -34,8 +34,8 @@ export function Footer() {
       <style jsx>{`
         .view-counter {
           position: fixed;
-          bottom: 15px;
-          left: 15px;
+          bottom: 8px;
+          left: 10px;
           background: rgba(0, 0, 0, 0.7);
           color: #ffd700;
           padding: 8px 15px;
