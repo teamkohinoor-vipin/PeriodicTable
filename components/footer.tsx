@@ -5,53 +5,68 @@ import { useEffect, useState } from 'react';
 export function Footer() {
   const [viewCount, setViewCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
-  const [apiStatus, setApiStatus] = useState('');
 
   useEffect(() => {
     const updateGlobalCounter = async () => {
       try {
         setIsLoading(true);
-        setApiStatus('Calling API...');
         
         const API_KEY = '8H0s6/uAISRLVV24Ao1dPQ==mawZbuZNDAh27p7q';
-        const COUNTER_ID = 'teamkohinoor-periodictable-v2';
         
-        setApiStatus('Fetching from API-Ninjas...');
-        const response = await fetch(
-          `https://api.api-ninjas.com/v1/counter?id=${COUNTER_ID}&hit=true`,
-          {
-            method: 'GET',
-            headers: {
-              'X-Api-Key': API_KEY,
-            },
+        // Different Counter IDs try karte hain
+        const counterIDs = [
+          'teamkohinoor',
+          'periodictable',
+          'team-kohinoor-periodic',
+          'vipin-periodic-table'
+        ];
+        
+        let success = false;
+        
+        for (const COUNTER_ID of counterIDs) {
+          try {
+            console.log(`Trying counter ID: ${COUNTER_ID}`);
+            
+            const response = await fetch(
+              `https://api.api-ninjas.com/v1/counter?id=${COUNTER_ID}&hit=true`,
+              {
+                method: 'GET',
+                headers: {
+                  'X-Api-Key': API_KEY,
+                },
+              }
+            );
+
+            console.log('Response status:', response.status);
+            
+            if (response.ok) {
+              const data = await response.json();
+              console.log('API Response:', data);
+              
+              if (data && typeof data.value === 'number') {
+                setViewCount(data.value);
+                success = true;
+                break;
+              }
+            }
+          } catch (err) {
+            console.log(`Counter ID ${COUNTER_ID} failed:`, err);
+            continue;
           }
-        );
-
-        setApiStatus(`API Response: ${response.status}`);
-        
-        if (!response.ok) {
-          throw new Error(`API error: ${response.status}`);
         }
-
-        const data = await response.json();
-        setApiStatus(`API Data: ${JSON.stringify(data)}`);
         
-        if (data && typeof data.value === 'number') {
-          setViewCount(data.value);
-          setApiStatus('Global counter updated!');
-        } else {
-          throw new Error('Invalid API response format');
+        if (!success) {
+          throw new Error('All counter IDs failed');
         }
         
       } catch (err) {
-        console.error('API Failed:', err);
-        setApiStatus(`Failed: ${err.message}`);
+        console.error('All API attempts failed');
         
-        // Enhanced local fallback
-        let localCount = localStorage.getItem('debugLocalCounter');
+        // Local fallback
+        let localCount = localStorage.getItem('localViewCounter');
         if (!localCount) localCount = '1';
         const newCount = parseInt(localCount) + 1;
-        localStorage.setItem('debugLocalCounter', newCount.toString());
+        localStorage.setItem('localViewCounter', newCount.toString());
         setViewCount(newCount);
       } finally {
         setIsLoading(false);
@@ -68,11 +83,6 @@ export function Footer() {
         <div className="mb-1">
           <p>© {new Date().getFullYear()} All Rights Reserved by Team Kohinoor</p>
           <p>VIPIN, SAKSHAM | TEAM KOHINOOR</p>
-        </div>
-
-        {/* Debug Info - Temporary */}
-        <div className="text-xs text-gray-500 mt-2">
-          Status: {apiStatus}
         </div>
       </div>
 
@@ -128,4 +138,4 @@ export function Footer() {
       `}</style>
     </footer>
   );
-}
+    }
